@@ -3086,6 +3086,19 @@
         },
         "type": "object"
       },
+      "TemporarilyUnavailableExceptionResponseContent": {
+        "description": "The service is temporarily unable to handle the request. Retry with backoff.",
+        "properties": {
+          "message": {
+            "description": "Why the request failed. The wording can change, so branch on the exception type, not this text.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "type": "object"
+      },
       "ThrottlingException": {
         "description": "The server response when usage plan or account-level throttling limits exceeded.",
         "properties": {
@@ -3448,6 +3461,26 @@
               }
             },
             "description": "InternalFailureException 500 response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemporarilyUnavailableExceptionResponseContent"
+                }
+              }
+            },
+            "description": "TemporarilyUnavailableException 503 response",
+            "headers": {
+              "Retry-After": {
+                "description": "The number of seconds to wait before retrying. Absent when the service cannot estimate it.",
+                "schema": {
+                  "description": "The number of seconds to wait before retrying. Absent when the service cannot estimate it.",
+                  "minimum": 0,
+                  "type": "number"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -3557,6 +3590,26 @@
               }
             },
             "description": "InternalFailureException 500 response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemporarilyUnavailableExceptionResponseContent"
+                }
+              }
+            },
+            "description": "TemporarilyUnavailableException 503 response",
+            "headers": {
+              "Retry-After": {
+                "description": "The number of seconds to wait before retrying. Absent when the service cannot estimate it.",
+                "schema": {
+                  "description": "The number of seconds to wait before retrying. Absent when the service cannot estimate it.",
+                  "minimum": 0,
+                  "type": "number"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -3771,6 +3824,26 @@
               }
             },
             "description": "ListClaims500Error 500 response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemporarilyUnavailableExceptionResponseContent"
+                }
+              }
+            },
+            "description": "TemporarilyUnavailableException 503 response",
+            "headers": {
+              "Retry-After": {
+                "description": "The number of seconds to wait before retrying. Absent when the service cannot estimate it.",
+                "schema": {
+                  "description": "The number of seconds to wait before retrying. Absent when the service cannot estimate it.",
+                  "minimum": 0,
+                  "type": "number"
+                }
+              }
+            }
           }
         }
       }
@@ -3895,6 +3968,26 @@
               }
             },
             "description": "GetClaim500Error 500 response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemporarilyUnavailableExceptionResponseContent"
+                }
+              }
+            },
+            "description": "TemporarilyUnavailableException 503 response",
+            "headers": {
+              "Retry-After": {
+                "description": "The number of seconds to wait before retrying. Absent when the service cannot estimate it.",
+                "schema": {
+                  "description": "The number of seconds to wait before retrying. Absent when the service cannot estimate it.",
+                  "minimum": 0,
+                  "type": "number"
+                }
+              }
+            }
           }
         }
       }
@@ -4071,6 +4164,26 @@
               }
             },
             "description": "GetClaimTimeline500Error 500 response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemporarilyUnavailableExceptionResponseContent"
+                }
+              }
+            },
+            "description": "TemporarilyUnavailableException 503 response",
+            "headers": {
+              "Retry-After": {
+                "description": "The number of seconds to wait before retrying. Absent when the service cannot estimate it.",
+                "schema": {
+                  "description": "The number of seconds to wait before retrying. Absent when the service cannot estimate it.",
+                  "minimum": 0,
+                  "type": "number"
+                }
+              }
+            }
           }
         }
       }
@@ -4546,6 +4659,26 @@
               }
             },
             "description": "CreateProfessionalClaimSubmission500Error 500 response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemporarilyUnavailableExceptionResponseContent"
+                }
+              }
+            },
+            "description": "TemporarilyUnavailableException 503 response",
+            "headers": {
+              "Retry-After": {
+                "description": "The number of seconds to wait before retrying. Absent when the service cannot estimate it.",
+                "schema": {
+                  "description": "The number of seconds to wait before retrying. Absent when the service cannot estimate it.",
+                  "minimum": 0,
+                  "type": "number"
+                }
+              }
+            }
           }
         }
       }
@@ -4981,6 +5114,26 @@
               }
             },
             "description": "ValidateProfessionalClaimSubmission500Error 500 response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemporarilyUnavailableExceptionResponseContent"
+                }
+              }
+            },
+            "description": "TemporarilyUnavailableException 503 response",
+            "headers": {
+              "Retry-After": {
+                "description": "The number of seconds to wait before retrying. Absent when the service cannot estimate it.",
+                "schema": {
+                  "description": "The number of seconds to wait before retrying. Absent when the service cannot estimate it.",
+                  "minimum": 0,
+                  "type": "number"
+                }
+              }
+            }
           }
         }
       }
@@ -5413,6 +5566,26 @@
               }
             },
             "description": "GetProfessionalClaimSubmission500Error 500 response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemporarilyUnavailableExceptionResponseContent"
+                }
+              }
+            },
+            "description": "TemporarilyUnavailableException 503 response",
+            "headers": {
+              "Retry-After": {
+                "description": "The number of seconds to wait before retrying. Absent when the service cannot estimate it.",
+                "schema": {
+                  "description": "The number of seconds to wait before retrying. Absent when the service cannot estimate it.",
+                  "minimum": 0,
+                  "type": "number"
+                }
+              }
+            }
           }
         }
       }
