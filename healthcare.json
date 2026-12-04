@@ -4894,6 +4894,16 @@
         ],
         "type": "object"
       },
+      "ClaimsRawX12Submission503ErrorResponseContent": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/TemporarilyUnavailableException"
+          },
+          {
+            "$ref": "#/components/schemas/ServiceUnavailableException"
+          }
+        ]
+      },
       "ClaimsRawX12SubmissionRequestContent": {
         "properties": {
           "x12": {
@@ -5324,6 +5334,16 @@
           }
         },
         "type": "object"
+      },
+      "ClaimsSubmission503ErrorResponseContent": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/TemporarilyUnavailableException"
+          },
+          {
+            "$ref": "#/components/schemas/ServiceUnavailableException"
+          }
+        ]
       },
       "ClaimsSubmissionRequestContent": {
         "properties": {
@@ -5938,6 +5958,16 @@
         ],
         "type": "string"
       },
+      "ConvertReport277503ErrorResponseContent": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/TemporarilyUnavailableException"
+          },
+          {
+            "$ref": "#/components/schemas/ServiceUnavailableException"
+          }
+        ]
+      },
       "ConvertReport277ResponseContent": {
         "properties": {
           "meta": {
@@ -5955,6 +5985,16 @@
           "meta"
         ],
         "type": "object"
+      },
+      "ConvertReport835503ErrorResponseContent": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/TemporarilyUnavailableException"
+          },
+          {
+            "$ref": "#/components/schemas/ServiceUnavailableException"
+          }
+        ]
       },
       "ConvertReport835ResponseContent": {
         "description": "Transaction response structure for claim payment advice.",
@@ -6782,6 +6822,16 @@
         },
         "type": "object"
       },
+      "DentalClaimsRawX12Submission503ErrorResponseContent": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/TemporarilyUnavailableException"
+          },
+          {
+            "$ref": "#/components/schemas/ServiceUnavailableException"
+          }
+        ]
+      },
       "DentalClaimsRawX12SubmissionRequestContent": {
         "properties": {
           "x12": {
@@ -6854,6 +6904,16 @@
           }
         },
         "type": "object"
+      },
+      "DentalClaimsSubmission503ErrorResponseContent": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/TemporarilyUnavailableException"
+          },
+          {
+            "$ref": "#/components/schemas/ServiceUnavailableException"
+          }
+        ]
       },
       "DentalClaimsSubmissionRequestContent": {
         "properties": {
@@ -16326,6 +16386,16 @@
           }
         ]
       },
+      "ExportPDF503ErrorResponseContent": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/TemporarilyUnavailableException"
+          },
+          {
+            "$ref": "#/components/schemas/ServiceUnavailableException"
+          }
+        ]
+      },
       "ExportPDFResponseContent": {
         "properties": {
           "errors": {
@@ -16488,6 +16558,16 @@
         ],
         "type": "string"
       },
+      "GetElectronicRemittanceAdvicePdf503ErrorResponseContent": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/TemporarilyUnavailableException"
+          },
+          {
+            "$ref": "#/components/schemas/ServiceUnavailableException"
+          }
+        ]
+      },
       "GetElectronicRemittanceAdvicePdfOutputPayload": {
         "contentEncoding": "byte",
         "contentMediaType": "application/pdf",
@@ -16534,6 +16614,16 @@
           }
         },
         "type": "object"
+      },
+      "GetPDF1500503ErrorResponseContent": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/TemporarilyUnavailableException"
+          },
+          {
+            "$ref": "#/components/schemas/ServiceUnavailableException"
+          }
+        ]
       },
       "GetPDF1500OutputPayload": {
         "contentEncoding": "byte",
@@ -18436,6 +18526,16 @@
         ],
         "type": "string"
       },
+      "InstitutionalClaimsRawX12Submission503ErrorResponseContent": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/TemporarilyUnavailableException"
+          },
+          {
+            "$ref": "#/components/schemas/ServiceUnavailableException"
+          }
+        ]
+      },
       "InstitutionalClaimsRawX12SubmissionRequestContent": {
         "properties": {
           "x12": {
@@ -18508,6 +18608,16 @@
           }
         },
         "type": "object"
+      },
+      "InstitutionalClaimsSubmission503ErrorResponseContent": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/TemporarilyUnavailableException"
+          },
+          {
+            "$ref": "#/components/schemas/ServiceUnavailableException"
+          }
+        ]
       },
       "InstitutionalClaimsSubmissionRequestContent": {
         "properties": {
@@ -29105,6 +29215,21 @@
         },
         "type": "object"
       },
+      "ServiceUnavailableException": {
+        "description": "The server is temporarily unavailable.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "type": "object"
+      },
       "ServiceUnavailableExceptionResponseContent": {
         "description": "The server is temporarily unavailable.",
         "properties": {
@@ -29734,6 +29859,19 @@
             "type": "string"
           }
         },
+        "type": "object"
+      },
+      "TemporarilyUnavailableException": {
+        "description": "The service is temporarily unable to handle the request. Retry with backoff.",
+        "properties": {
+          "message": {
+            "description": "Why the request failed. The wording can change, so branch on the exception type, not this text.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ],
         "type": "object"
       },
       "ThrottlingException": {
@@ -34464,11 +34602,18 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ServiceUnavailableExceptionResponseContent"
+                  "$ref": "#/components/schemas/InstitutionalClaimsRawX12Submission503ErrorResponseContent"
                 }
               }
             },
-            "description": "ServiceUnavailableException 503 response"
+            "description": "InstitutionalClaimsRawX12Submission503Error 503 response",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "504": {
             "content": {
@@ -34741,11 +34886,18 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ServiceUnavailableExceptionResponseContent"
+                  "$ref": "#/components/schemas/InstitutionalClaimsSubmission503ErrorResponseContent"
                 }
               }
             },
-            "description": "ServiceUnavailableException 503 response"
+            "description": "InstitutionalClaimsSubmission503Error 503 response",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "504": {
             "content": {
@@ -34922,11 +35074,18 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ServiceUnavailableExceptionResponseContent"
+                  "$ref": "#/components/schemas/ClaimsRawX12Submission503ErrorResponseContent"
                 }
               }
             },
-            "description": "ServiceUnavailableException 503 response"
+            "description": "ClaimsRawX12Submission503Error 503 response",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "504": {
             "content": {
@@ -35205,11 +35364,18 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ServiceUnavailableExceptionResponseContent"
+                  "$ref": "#/components/schemas/ClaimsSubmission503ErrorResponseContent"
                 }
               }
             },
-            "description": "ServiceUnavailableException 503 response"
+            "description": "ClaimsSubmission503Error 503 response",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "504": {
             "content": {
@@ -35830,11 +35996,18 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ServiceUnavailableExceptionResponseContent"
+                  "$ref": "#/components/schemas/ConvertReport277503ErrorResponseContent"
                 }
               }
             },
-            "description": "ServiceUnavailableException 503 response"
+            "description": "ConvertReport277503Error 503 response",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "504": {
             "content": {
@@ -36115,11 +36288,18 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ServiceUnavailableExceptionResponseContent"
+                  "$ref": "#/components/schemas/ConvertReport835503ErrorResponseContent"
                 }
               }
             },
-            "description": "ServiceUnavailableException 503 response"
+            "description": "ConvertReport835503Error 503 response",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "504": {
             "content": {
@@ -36565,11 +36745,18 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ServiceUnavailableExceptionResponseContent"
+                  "$ref": "#/components/schemas/DentalClaimsRawX12Submission503ErrorResponseContent"
                 }
               }
             },
-            "description": "ServiceUnavailableException 503 response"
+            "description": "DentalClaimsRawX12Submission503Error 503 response",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "504": {
             "content": {
@@ -36878,11 +37065,18 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ServiceUnavailableExceptionResponseContent"
+                  "$ref": "#/components/schemas/DentalClaimsSubmission503ErrorResponseContent"
                 }
               }
             },
-            "description": "ServiceUnavailableException 503 response"
+            "description": "DentalClaimsSubmission503Error 503 response",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "504": {
             "content": {
@@ -37012,11 +37206,18 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ServiceUnavailableExceptionResponseContent"
+                  "$ref": "#/components/schemas/GetElectronicRemittanceAdvicePdf503ErrorResponseContent"
                 }
               }
             },
-            "description": "ServiceUnavailableException 503 response"
+            "description": "GetElectronicRemittanceAdvicePdf503Error 503 response",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "504": {
             "content": {
@@ -37902,11 +38103,18 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ServiceUnavailableExceptionResponseContent"
+                  "$ref": "#/components/schemas/ExportPDF503ErrorResponseContent"
                 }
               }
             },
-            "description": "ServiceUnavailableException 503 response"
+            "description": "ExportPDF503Error 503 response",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "504": {
             "content": {
@@ -38036,11 +38244,18 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ServiceUnavailableExceptionResponseContent"
+                  "$ref": "#/components/schemas/GetPDF1500503ErrorResponseContent"
                 }
               }
             },
-            "description": "ServiceUnavailableException 503 response"
+            "description": "GetPDF1500503Error 503 response",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "504": {
             "content": {
