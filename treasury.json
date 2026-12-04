@@ -66,7 +66,7 @@
           },
           "taxId": {
             "$ref": "#/components/schemas/BillingEntityTaxId",
-            "description": "The entity's US tax identifier. Contains exactly one of the following:\n - `ein`: An Employer Identification Number (EIN), as 9 digits without dashes. Organizations provide an EIN when they apply for Stedi Treasury.\n - `ssn`: The sole proprietor's Social Security Number (SSN), with all but the last 4 digits masked, such as `*****4321`. Sole proprietors provide their SSN when they apply. To find a billing entity by its full SSN, use the `taxId` filter on `ListBillingEntities`."
+            "description": "The entity's US tax identifier. Contains exactly one of the following:\n - `ein`: An Employer Identification Number (EIN), as 9 digits without dashes. Organizations provide an EIN when they apply for Stedi Treasury.\n - `ssn`: The sole proprietor's Social Security Number (SSN), with all but the last 4 digits masked, such as `*****4321`. Sole proprietors provide their SSN when they apply. To find a billing entity by its full SSN, use the `taxId` filter on `SearchBillingEntities`."
           },
           "updatedAt": {
             "description": "The date and time Stedi last updated the billing entity. For example, `2026-03-01T10:00:00Z`.",
@@ -91,6 +91,7 @@
             "properties": {
               "ein": {
                 "description": "An Employer Identification Number (EIN).",
+                "format": "password",
                 "pattern": "^\\d{9}$",
                 "type": "string"
               }
@@ -211,7 +212,7 @@
           },
           "taxId": {
             "$ref": "#/components/schemas/BillingEntityTaxId",
-            "description": "The entity's US tax identifier. Contains exactly one of the following:\n - `ein`: An Employer Identification Number (EIN), as 9 digits without dashes. Organizations provide an EIN when they apply for Stedi Treasury.\n - `ssn`: The sole proprietor's Social Security Number (SSN), with all but the last 4 digits masked, such as `*****4321`. Sole proprietors provide their SSN when they apply. To find a billing entity by its full SSN, use the `taxId` filter on `ListBillingEntities`."
+            "description": "The entity's US tax identifier. Contains exactly one of the following:\n - `ein`: An Employer Identification Number (EIN), as 9 digits without dashes. Organizations provide an EIN when they apply for Stedi Treasury.\n - `ssn`: The sole proprietor's Social Security Number (SSN), with all but the last 4 digits masked, such as `*****4321`. Sole proprietors provide their SSN when they apply. To find a billing entity by its full SSN, use the `taxId` filter on `SearchBillingEntities`."
           },
           "updatedAt": {
             "description": "The date and time Stedi last updated the billing entity. For example, `2026-03-01T10:00:00Z`.",
@@ -393,28 +394,6 @@
         },
         "required": [
           "message"
-        ],
-        "type": "object"
-      },
-      "ListBillingEntitiesResponseContent": {
-        "description": "Output containing a paginated list of billing entities, newest first by creation date.",
-        "properties": {
-          "items": {
-            "description": "The billing entities matching the filter criteria.",
-            "items": {
-              "$ref": "#/components/schemas/BillingEntitySummary"
-            },
-            "type": "array"
-          },
-          "nextPageToken": {
-            "description": "Token that you can supply in subsequent requests to retrieve the next page of results. If not returned, there are no more results.",
-            "maxLength": 1024,
-            "minLength": 1,
-            "type": "string"
-          }
-        },
-        "required": [
-          "items"
         ],
         "type": "object"
       },
@@ -941,6 +920,52 @@
           }
         ]
       },
+      "SearchBillingEntitiesRequestContent": {
+        "description": "Input for SearchBillingEntities.",
+        "properties": {
+          "pageSize": {
+            "description": "The maximum number of elements to return in a page. If not specified, the default is 100.",
+            "maximum": 500,
+            "minimum": 1,
+            "type": "number"
+          },
+          "pageToken": {
+            "description": "The `nextPageToken` value from a previous response. You can use this to get the next page of results. If not set, Stedi returns the first page of results. Include the same `taxId` that you sent in the request that returned the token.",
+            "maxLength": 1024,
+            "minLength": 1,
+            "type": "string"
+          },
+          "taxId": {
+            "description": "Filter for billing entities with a specific tax ID: an Employer Identification Number (EIN) or a sole proprietor's full Social Security Number (SSN). The tax ID must be exactly 9 digits, without dashes. You send it in the request body, so it doesn't appear in the URL.\n\nIf you don't include it, Stedi returns every billing entity in your account.\n\nFor example, `{\"taxId\": \"123456789\"}` returns billing entities with the tax ID `123456789`.",
+            "format": "password",
+            "pattern": "^\\d{9}$",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "SearchBillingEntitiesResponseContent": {
+        "description": "Output containing a paginated list of billing entities, newest first by creation date.",
+        "properties": {
+          "items": {
+            "description": "The billing entities matching the filter criteria.",
+            "items": {
+              "$ref": "#/components/schemas/BillingEntitySummary"
+            },
+            "type": "array"
+          },
+          "nextPageToken": {
+            "description": "Token that you can supply in subsequent requests to retrieve the next page of results. If not returned, there are no more results.",
+            "maxLength": 1024,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
       "SoleProprietorName": {
         "description": "The legal name of a sole proprietor.",
         "properties": {
@@ -1044,71 +1069,118 @@
   },
   "openapi": "3.1.0",
   "paths": {
-    "/billing-entities": {
-      "get": {
-        "description": "Lists the billing entities in your Stedi account, with optional filtering and pagination",
-        "operationId": "ListBillingEntities",
-        "parameters": [
-          {
-            "description": "The maximum number of elements to return in a page. If not specified, the default is 100.",
-            "examples": {
-              "ListBillingEntities_example1": {
-                "description": "Billing entities are returned newest first, ordered by creation date.",
-                "summary": "List billing entities",
-                "value": 2
+    "/billing-entities/search": {
+      "post": {
+        "description": "Lists the billing entities in your Stedi account, with an optional tax ID filter and pagination",
+        "operationId": "SearchBillingEntities",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "examples": {
+                "SearchBillingEntities_example1": {
+                  "description": "",
+                  "summary": "Find a billing entity by EIN",
+                  "value": {
+                    "taxId": "123456789"
+                  }
+                },
+                "SearchBillingEntities_example2": {
+                  "description": "You search with the full SSN. The response masks all but its last 4 digits.",
+                  "summary": "Find a sole proprietor by SSN",
+                  "value": {
+                    "taxId": "987654321"
+                  }
+                },
+                "SearchBillingEntities_example3": {
+                  "description": "Send `pageSize` and `pageToken` in the request body, next to `taxId`. Without `taxId`, Stedi returns every billing entity in your account, newest first by creation date.",
+                  "summary": "Page through every billing entity",
+                  "value": {
+                    "pageSize": 2
+                  }
+                },
+                "SearchBillingEntities_example4": {
+                  "description": "Send the `nextPageToken` value from the previous response as `pageToken` in the request body. The last page has no `nextPageToken`.",
+                  "summary": "Get the next page of billing entities",
+                  "value": {
+                    "pageSize": 2,
+                    "pageToken": "McVPKfSSHLFr4wob_6Yp0GQJsEKYOf67E8cTh1Cl4Dx6yRxroalK-C3LGhv_pnjSNA3-Qc8g4-9ykBWQVPTtbmffT2L13lixPsRMWPbmL4NjDL8P"
+                  }
+                },
+                "SearchBillingEntities_example5": {
+                  "description": "Stedi returns `ValidationException` when a property breaks its constraints, such as a `taxId` that contains dashes. `fieldList` names each invalid property.",
+                  "summary": "Invalid tax ID",
+                  "value": {
+                    "taxId": "98-7654321"
+                  }
+                }
               },
-              "ListBillingEntities_example3": {
-                "description": "Stedi returns `ValidationException` when a parameter breaks its constraints, such as a `pageSize` above 500. `fieldList` names each invalid parameter.",
-                "summary": "Invalid page size",
-                "value": 1000
+              "schema": {
+                "$ref": "#/components/schemas/SearchBillingEntitiesRequestContent"
               }
-            },
-            "in": "query",
-            "name": "pageSize",
-            "schema": {
-              "description": "The maximum number of elements to return in a page. If not specified, the default is 100.",
-              "maximum": 500,
-              "minimum": 1,
-              "type": "number"
-            }
-          },
-          {
-            "description": "The `nextPageToken` value from a previous response. You can use this to get the next page of results. If not set, Stedi returns the first page of results.",
-            "in": "query",
-            "name": "pageToken",
-            "schema": {
-              "description": "The `nextPageToken` value from a previous response. You can use this to get the next page of results. If not set, Stedi returns the first page of results.",
-              "maxLength": 1024,
-              "minLength": 1,
-              "type": "string"
-            }
-          },
-          {
-            "description": "Filter for billing entities with a specific tax ID: an Employer Identification Number (EIN) or a sole proprietor's full Social Security Number (SSN). The tax ID must be exactly 9 digits, without dashes.\n\nFor example, `?taxId=123456789` returns billing entities with the tax ID `123456789`.",
-            "examples": {
-              "ListBillingEntities_example2": {
-                "description": "",
-                "summary": "Find a billing entity by tax ID",
-                "value": "123456789"
-              }
-            },
-            "in": "query",
-            "name": "taxId",
-            "schema": {
-              "description": "Filter for billing entities with a specific tax ID: an Employer Identification Number (EIN) or a sole proprietor's full Social Security Number (SSN). The tax ID must be exactly 9 digits, without dashes.\n\nFor example, `?taxId=123456789` returns billing entities with the tax ID `123456789`.",
-              "pattern": "^\\d{9}$",
-              "type": "string"
             }
           }
-        ],
+        },
         "responses": {
           "200": {
             "content": {
               "application/json": {
                 "examples": {
-                  "ListBillingEntities_example1": {
-                    "description": "Billing entities are returned newest first, ordered by creation date.",
-                    "summary": "List billing entities",
+                  "SearchBillingEntities_example1": {
+                    "description": "",
+                    "summary": "Find a billing entity by EIN",
+                    "value": {
+                      "items": [
+                        {
+                          "capabilities": [
+                            "PAYMENT",
+                            "PAYOUT"
+                          ],
+                          "createdAt": "2026-03-01T10:00:00Z",
+                          "dbaName": "Acme Family Medicine",
+                          "id": "bil_c2b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c53",
+                          "onboardingAttemptId": "onb_2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e",
+                          "structure": {
+                            "organization": {
+                              "name": "Acme Medical Group LLC"
+                            }
+                          },
+                          "taxId": {
+                            "ein": "123456789"
+                          },
+                          "updatedAt": "2026-04-04T12:00:00Z"
+                        }
+                      ]
+                    }
+                  },
+                  "SearchBillingEntities_example2": {
+                    "description": "You search with the full SSN. The response masks all but its last 4 digits.",
+                    "summary": "Find a sole proprietor by SSN",
+                    "value": {
+                      "items": [
+                        {
+                          "capabilities": [
+                            "PAYMENT"
+                          ],
+                          "createdAt": "2026-04-02T15:30:00Z",
+                          "id": "bil_7d8e9f0a-1b2c-4d3e-8f4a-5b6c7d8e9f0a",
+                          "onboardingAttemptId": "onb_4d5e6f7a-8b9c-4d0e-8f1a-2b3c4d5e6f7a",
+                          "structure": {
+                            "soleProprietor": {
+                              "firstName": "Jane",
+                              "lastName": "Doe"
+                            }
+                          },
+                          "taxId": {
+                            "ssn": "*****4321"
+                          },
+                          "updatedAt": "2026-04-02T15:30:00Z"
+                        }
+                      ]
+                    }
+                  },
+                  "SearchBillingEntities_example3": {
+                    "description": "Send `pageSize` and `pageToken` in the request body, next to `taxId`. Without `taxId`, Stedi returns every billing entity in your account, newest first by creation date.",
+                    "summary": "Page through every billing entity",
                     "value": {
                       "items": [
                         {
@@ -1149,59 +1221,57 @@
                           "updatedAt": "2026-04-04T12:00:00Z"
                         }
                       ],
-                      "nextPageToken": "eyJpZCI6ImJpbF9jMmIyYzNkNC1lNWY2LTRhN2ItOGM5ZC0wZTFmMmEzYjRjNTMifQ"
+                      "nextPageToken": "McVPKfSSHLFr4wob_6Yp0GQJsEKYOf67E8cTh1Cl4Dx6yRxroalK-C3LGhv_pnjSNA3-Qc8g4-9ykBWQVPTtbmffT2L13lixPsRMWPbmL4NjDL8P"
                     }
                   },
-                  "ListBillingEntities_example2": {
-                    "description": "",
-                    "summary": "Find a billing entity by tax ID",
+                  "SearchBillingEntities_example4": {
+                    "description": "Send the `nextPageToken` value from the previous response as `pageToken` in the request body. The last page has no `nextPageToken`.",
+                    "summary": "Get the next page of billing entities",
                     "value": {
                       "items": [
                         {
                           "capabilities": [
-                            "PAYMENT",
-                            "PAYOUT"
+                            "PAYMENT"
                           ],
-                          "createdAt": "2026-03-01T10:00:00Z",
-                          "dbaName": "Acme Family Medicine",
-                          "id": "bil_c2b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c53",
-                          "onboardingAttemptId": "onb_2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e",
+                          "createdAt": "2026-02-10T14:00:00Z",
+                          "id": "bil_3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f",
+                          "onboardingAttemptId": "onb_5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a8b",
                           "structure": {
                             "organization": {
-                              "name": "Acme Medical Group LLC"
+                              "name": "Riverside Pediatrics PC"
                             }
                           },
                           "taxId": {
-                            "ein": "123456789"
+                            "ein": "234567890"
                           },
-                          "updatedAt": "2026-04-04T12:00:00Z"
+                          "updatedAt": "2026-02-10T14:00:00Z"
                         }
                       ]
                     }
                   }
                 },
                 "schema": {
-                  "$ref": "#/components/schemas/ListBillingEntitiesResponseContent"
+                  "$ref": "#/components/schemas/SearchBillingEntitiesResponseContent"
                 }
               }
             },
-            "description": "ListBillingEntities 200 response"
+            "description": "SearchBillingEntities 200 response"
           },
           "400": {
             "content": {
               "application/json": {
                 "examples": {
-                  "ListBillingEntities_example3": {
-                    "description": "Stedi returns `ValidationException` when a parameter breaks its constraints, such as a `pageSize` above 500. `fieldList` names each invalid parameter.",
-                    "summary": "Invalid page size",
+                  "SearchBillingEntities_example5": {
+                    "description": "Stedi returns `ValidationException` when a property breaks its constraints, such as a `taxId` that contains dashes. `fieldList` names each invalid property.",
+                    "summary": "Invalid tax ID",
                     "value": {
                       "fieldList": [
                         {
-                          "message": "Value at '/pageSize' failed to satisfy constraint: Member must be between 1 and 500, inclusive",
-                          "path": "/pageSize"
+                          "message": "Value at '/taxId' failed to satisfy constraint: Member must satisfy regular expression pattern: ^\\d{9}$",
+                          "path": "/taxId"
                         }
                       ],
-                      "message": "1 validation error detected. Value at '/pageSize' failed to satisfy constraint: Member must be between 1 and 500, inclusive"
+                      "message": "1 validation error detected. Value at '/taxId' failed to satisfy constraint: Member must satisfy regular expression pattern: ^\\d{9}$"
                     }
                   }
                 },
@@ -1271,7 +1341,7 @@
         "operationId": "GetBillingEntity",
         "parameters": [
           {
-            "description": "The unique identifier for the billing entity you want to retrieve, in the format `bil_` followed by a UUID. You can retrieve billing entity IDs with the [List Billing Entities](https://www.stedi.com/docs/healthcare/api-reference/get-treasury-list-billing-entities) endpoint, or from the `billingEntityId` property of a payment or payout.",
+            "description": "The unique identifier for the billing entity you want to retrieve, in the format `bil_` followed by a UUID. You can retrieve billing entity IDs with the [Search Billing Entities](https://www.stedi.com/docs/healthcare/api-reference/post-treasury-search-billing-entities) endpoint, or from the `billingEntityId` property of a payment or payout.",
             "examples": {
               "GetBillingEntity_example1": {
                 "description": "",
@@ -1293,7 +1363,7 @@
             "name": "billingEntityId",
             "required": true,
             "schema": {
-              "description": "The unique identifier for the billing entity you want to retrieve, in the format `bil_` followed by a UUID. You can retrieve billing entity IDs with the [List Billing Entities](https://www.stedi.com/docs/healthcare/api-reference/get-treasury-list-billing-entities) endpoint, or from the `billingEntityId` property of a payment or payout.",
+              "description": "The unique identifier for the billing entity you want to retrieve, in the format `bil_` followed by a UUID. You can retrieve billing entity IDs with the [Search Billing Entities](https://www.stedi.com/docs/healthcare/api-reference/post-treasury-search-billing-entities) endpoint, or from the `billingEntityId` property of a payment or payout.",
               "pattern": "^[a-z]{3,5}_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
               "type": "string"
             }
@@ -1484,7 +1554,7 @@
             }
           },
           {
-            "description": "Filter for payments associated with a specific billing entity.\n\nThe billing entity ID is returned in the `id` property of the [List Billing Entities](https://www.stedi.com/docs/healthcare/api-reference/get-treasury-list-billing-entities#response.items) and [Retrieve Billing Entity](https://www.stedi.com/docs/healthcare/api-reference/get-treasury-billing-entity#response.id) responses.\n\nFor example, `?billingEntityId=bil_c2b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c53` returns payments that this billing entity received.",
+            "description": "Filter for payments associated with a specific billing entity.\n\nThe billing entity ID is returned in the `id` property of the [Search Billing Entities](https://www.stedi.com/docs/healthcare/api-reference/post-treasury-search-billing-entities#response.items) and [Retrieve Billing Entity](https://www.stedi.com/docs/healthcare/api-reference/get-treasury-billing-entity#response.id) responses.\n\nFor example, `?billingEntityId=bil_c2b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c53` returns payments that this billing entity received.",
             "examples": {
               "ListPayments_example2": {
                 "description": "Filters combine, so this returns only the payments for one billing entity that are `SETTLED`.",
@@ -1495,7 +1565,7 @@
             "in": "query",
             "name": "billingEntityId",
             "schema": {
-              "description": "Filter for payments associated with a specific billing entity.\n\nThe billing entity ID is returned in the `id` property of the [List Billing Entities](https://www.stedi.com/docs/healthcare/api-reference/get-treasury-list-billing-entities#response.items) and [Retrieve Billing Entity](https://www.stedi.com/docs/healthcare/api-reference/get-treasury-billing-entity#response.id) responses.\n\nFor example, `?billingEntityId=bil_c2b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c53` returns payments that this billing entity received.",
+              "description": "Filter for payments associated with a specific billing entity.\n\nThe billing entity ID is returned in the `id` property of the [Search Billing Entities](https://www.stedi.com/docs/healthcare/api-reference/post-treasury-search-billing-entities#response.items) and [Retrieve Billing Entity](https://www.stedi.com/docs/healthcare/api-reference/get-treasury-billing-entity#response.id) responses.\n\nFor example, `?billingEntityId=bil_c2b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c53` returns payments that this billing entity received.",
               "pattern": "^[a-z]{3,5}_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
               "type": "string"
             }
@@ -2270,7 +2340,7 @@
             }
           },
           {
-            "description": "Filter for payouts associated with a specific billing entity.\n\nThe billing entity ID is returned in the `id` property of the [List Billing Entities](https://www.stedi.com/docs/healthcare/api-reference/get-treasury-list-billing-entities#response.items) and [Retrieve Billing Entity](https://www.stedi.com/docs/healthcare/api-reference/get-treasury-billing-entity#response.id) responses.\n\nFor example, `?billingEntityId=bil_c2b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c53` returns payouts for this billing entity.",
+            "description": "Filter for payouts associated with a specific billing entity.\n\nThe billing entity ID is returned in the `id` property of the [Search Billing Entities](https://www.stedi.com/docs/healthcare/api-reference/post-treasury-search-billing-entities#response.items) and [Retrieve Billing Entity](https://www.stedi.com/docs/healthcare/api-reference/get-treasury-billing-entity#response.id) responses.\n\nFor example, `?billingEntityId=bil_c2b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c53` returns payouts for this billing entity.",
             "examples": {
               "ListPayouts_example2": {
                 "description": "Filters combine, so this returns only the payouts for one billing entity that are `PAID_OUT`.",
@@ -2281,7 +2351,7 @@
             "in": "query",
             "name": "billingEntityId",
             "schema": {
-              "description": "Filter for payouts associated with a specific billing entity.\n\nThe billing entity ID is returned in the `id` property of the [List Billing Entities](https://www.stedi.com/docs/healthcare/api-reference/get-treasury-list-billing-entities#response.items) and [Retrieve Billing Entity](https://www.stedi.com/docs/healthcare/api-reference/get-treasury-billing-entity#response.id) responses.\n\nFor example, `?billingEntityId=bil_c2b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c53` returns payouts for this billing entity.",
+              "description": "Filter for payouts associated with a specific billing entity.\n\nThe billing entity ID is returned in the `id` property of the [Search Billing Entities](https://www.stedi.com/docs/healthcare/api-reference/post-treasury-search-billing-entities#response.items) and [Retrieve Billing Entity](https://www.stedi.com/docs/healthcare/api-reference/get-treasury-billing-entity#response.id) responses.\n\nFor example, `?billingEntityId=bil_c2b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c53` returns payouts for this billing entity.",
               "pattern": "^[a-z]{3,5}_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
               "type": "string"
             }
