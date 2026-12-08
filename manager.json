@@ -513,6 +513,10 @@
             "format": "date-time",
             "type": "string"
           },
+          "delivery": {
+            "$ref": "#/components/schemas/BatchItemDelivery",
+            "description": "Whether Stedi received a response from the payer for this eligibility check and, if it didn't, why. Stedi sets this once the eligibility check reaches a final state. It's absent while the check is still in progress, and for checks that finished before Stedi started recording delivery information.\n\nThis object is independent of `additionalInfo.eligibility.aaaErrors`: a payer's `AAA` errors are a response from the payer, so they appear in `aaaErrors`, not in `delivery.reason`."
+          },
           "index": {
             "description": "Only relevant for batches submitted through the JSON API. This is the index of the item in the batch. It starts at 0.",
             "type": "integer"
@@ -560,6 +564,43 @@
             "type": "object"
           }
         ]
+      },
+      "BatchItemDelivery": {
+        "description": "Whether Stedi received a response from the payer for an eligibility check and, if it didn't, why.",
+        "properties": {
+          "message": {
+            "description": "A human-readable description of the problem, when Stedi has one. For example, why the request was invalid.",
+            "type": "string"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/BatchItemDeliveryReason",
+            "description": "Why Stedi couldn't get a response from the payer. Only present when `status` is `NO_RESPONSE_RECEIVED`. Can be:\n  - `INVALID_REQUEST`: Stedi couldn't send the eligibility check to the payer, for example because the payer ID is unknown. Fix the request using `message`, then submit it in a new batch.\n  - `PAYER_UNAVAILABLE`: The payer didn't respond before the batch's retry window ended, for example because of a payer outage. Submit the check again later.\n\nStedi may add values in the future, so your code should handle values it doesn't recognize."
+          },
+          "status": {
+            "$ref": "#/components/schemas/BatchItemDeliveryStatus",
+            "description": "Whether Stedi received a response from the payer. Can be:\n  - `RESPONSE_RECEIVED`: Stedi received a response from the payer. The response may still contain errors, such as a payer rejection that appears in `additionalInfo.eligibility.aaaErrors`.\n  - `NO_RESPONSE_RECEIVED`: Stedi couldn't get a response from the payer. Use `reason` to find out why.\n\nStedi may add values in the future, so your code should handle values it doesn't recognize."
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "type": "object"
+      },
+      "BatchItemDeliveryReason": {
+        "description": "Why Stedi couldn't get a response from the payer.",
+        "enum": [
+          "INVALID_REQUEST",
+          "PAYER_UNAVAILABLE"
+        ],
+        "type": "string"
+      },
+      "BatchItemDeliveryStatus": {
+        "description": "Whether Stedi received a response from the payer for an eligibility check.",
+        "enum": [
+          "RESPONSE_RECEIVED",
+          "NO_RESPONSE_RECEIVED"
+        ],
+        "type": "string"
       },
       "BatchItemState": {
         "description": "The current state of a batch item, which represents an eligibility check within a batch.",
@@ -6134,6 +6175,9 @@
                           },
                           "batchId": "01932c61-2d4f-7d22-85fa-c7db2e13e771",
                           "createdAt": "2025-03-31T14:25:30Z",
+                          "delivery": {
+                            "status": "RESPONSE_RECEIVED"
+                          },
                           "requestId": "req-01a2b3c4-d5e6-7f89-0123-456789abcdef",
                           "rowNumber": 1,
                           "state": "COMPLETED",
@@ -6153,10 +6197,37 @@
                           },
                           "batchId": "01932c61-2d4f-7d22-85fa-c7db2e13e771",
                           "createdAt": "2025-03-31T14:25:30Z",
+                          "delivery": {
+                            "reason": "PAYER_UNAVAILABLE",
+                            "status": "NO_RESPONSE_RECEIVED"
+                          },
                           "requestId": "req-02a2b3c4-d5e6-7f89-0123-456789abcdef",
                           "rowNumber": 2,
                           "state": "COMPLETED_WITH_ERRORS",
                           "updatedAt": "2025-03-31T14:27:15Z"
+                        },
+                        {
+                          "additionalInfo": {
+                            "eligibility": {
+                              "eligibilitySearchId": "01932c61-2d4f-7d22-85fa-c7db2e13e773",
+                              "payerId": "NOTAPAYER",
+                              "submitterTransactionIdentifier": "KLM456789123",
+                              "subscriberFirstName": "Sam",
+                              "subscriberLastName": "Lee",
+                              "subscriberMemberId": "456789123"
+                            }
+                          },
+                          "batchId": "01932c61-2d4f-7d22-85fa-c7db2e13e771",
+                          "createdAt": "2025-03-31T14:25:30Z",
+                          "delivery": {
+                            "message": "Payer NOTAPAYER is not configured. Please check our published payer list or contact Stedi support to resolve.",
+                            "reason": "INVALID_REQUEST",
+                            "status": "NO_RESPONSE_RECEIVED"
+                          },
+                          "requestId": "req-03a2b3c4-d5e6-7f89-0123-456789abcdef",
+                          "rowNumber": 3,
+                          "state": "COMPLETED",
+                          "updatedAt": "2025-03-31T14:25:31Z"
                         }
                       ],
                       "nextPageToken": "945ff6de213d3ef481d028065d4c12fb996a166a3a90ef98564318decfae50ce4b36d74b7e9d9bafa6e1d169"
