@@ -526,6 +526,19 @@
         ],
         "type": "string"
       },
+      "AttachmentResponseIdentifier": {
+        "properties": {
+          "attachmentControlNumber": {
+            "description": "The attachment control number included in the claim submission. The payer uses this number to match the attachment to the claim.\n  - If you submitted the claim with an `attachmentId` from the [Create Claim Attachment (275) JSON](https://www.stedi.com/docs/healthcare/api-reference/post-healthcare-create-claim-attachment) endpoint, Stedi generated this value. You can use it to find the attachment in the payer's portal.\n  - If you submitted the claim with your own `attachmentControlNumber`, this is the value you supplied. Use it when submitting the attachment to the payer through the payer's portal or other methods.",
+            "type": "string"
+          },
+          "attachmentId": {
+            "description": "The `attachmentId` you included in the claim submission. Use it to match attachments you submitted through Stedi to their auto-generated control numbers.\n\nThis property isn't present when you submitted the claim with your own `attachmentControlNumber`.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "Attending": {
         "description": "Information about the individual who has overall responsibility for the patient's medical care and treatment reported in the claim. This information is required when the claim contains any services other than non-scheduled transportation claims.\n\nThis provider should be an individual, not an organization, and you should supply at least the provider's `lastName` and an identifier, which is typically the `npi`.",
         "properties": {
@@ -3910,6 +3923,13 @@
       "ClaimReference": {
         "description": "Information about the claim.",
         "properties": {
+          "attachments": {
+            "description": "Identifiers for the claim's [attachments](https://www.stedi.com/docs/healthcare/submit-claim-attachments). Stedi only returns this list when it sends the claim to the payer and the claim has attachment control numbers.",
+            "items": {
+              "$ref": "#/components/schemas/AttachmentResponseIdentifier"
+            },
+            "type": "array"
+          },
           "claimType": {
             "deprecated": true,
             "description": "This shape is deprecated: Currently not used.",
@@ -18315,6 +18335,13 @@
       "InstitutionalClaimReference": {
         "description": "Information about the claim.",
         "properties": {
+          "attachments": {
+            "description": "Identifiers for the claim's [attachments](https://www.stedi.com/docs/healthcare/submit-claim-attachments). Stedi only returns this list when it sends the claim to the payer and the claim has attachment control numbers.",
+            "items": {
+              "$ref": "#/components/schemas/AttachmentResponseIdentifier"
+            },
+            "type": "array"
+          },
           "claimType": {
             "description": "The type of claim, always `INST`.",
             "type": "string"
@@ -35236,6 +35263,124 @@
                     "tradingPartnerServiceId": "62308",
                     "usageIndicator": "T"
                   }
+                },
+                "ClaimsSubmission_example2": {
+                  "description": "",
+                  "summary": "Submit claim with an attachment",
+                  "value": {
+                    "billing": {
+                      "address": {
+                        "address1": "123 Some St",
+                        "address2": "Floor 1",
+                        "city": "A City",
+                        "postalCode": "123450000",
+                        "state": "NY"
+                      },
+                      "contactInformation": {
+                        "name": "Test Data Health Services, Inc.",
+                        "phoneNumber": "5553334444"
+                      },
+                      "employerId": "123456789",
+                      "npi": "1999999984",
+                      "organizationName": "Therapy Associates",
+                      "providerType": "BillingProvider",
+                      "taxonomyCode": "2084P0800X"
+                    },
+                    "claimInformation": {
+                      "benefitsAssignmentCertificationIndicator": "Y",
+                      "claimChargeAmount": "109.20",
+                      "claimFilingCode": "CI",
+                      "claimFrequencyCode": "1",
+                      "claimSupplementalInformation": {
+                        "reportInformations": [
+                          {
+                            "attachmentId": "3f1c6d2e-8b4a-4e9f-a7d5-2c0b9e6f1a84",
+                            "attachmentReportTypeCode": "09",
+                            "attachmentTransmissionCode": "EL"
+                          }
+                        ]
+                      },
+                      "healthCareCodeInformation": [
+                        {
+                          "diagnosisCode": "F1111",
+                          "diagnosisTypeCode": "ABK"
+                        }
+                      ],
+                      "patientControlNumber": "<YOUR-CLAIM-ID>",
+                      "placeOfServiceCode": "02",
+                      "planParticipationCode": "A",
+                      "releaseInformationCode": "Y",
+                      "serviceFacilityLocation": {
+                        "address": {
+                          "address1": "1234 Other St",
+                          "city": "A City",
+                          "postalCode": "123450000",
+                          "state": "NY"
+                        },
+                        "npi": "1999999984",
+                        "organizationName": "Smith Associates"
+                      },
+                      "serviceLines": [
+                        {
+                          "professionalService": {
+                            "compositeDiagnosisCodePointers": {
+                              "diagnosisCodePointers": [
+                                "1"
+                              ]
+                            },
+                            "lineItemChargeAmount": "109.20",
+                            "measurementUnit": "UN",
+                            "procedureCode": "90837",
+                            "procedureIdentifier": "HC",
+                            "procedureModifiers": [
+                              "95"
+                            ],
+                            "serviceUnitCount": "1"
+                          },
+                          "providerControlNumber": "111222333",
+                          "renderingProvider": {
+                            "firstName": "Jane",
+                            "lastName": "Smith",
+                            "npi": "1999999984",
+                            "providerType": "RenderingProvider",
+                            "taxonomyCode": "111YP2000X"
+                          },
+                          "serviceDate": "20240101"
+                        }
+                      ],
+                      "signatureIndicator": "Y"
+                    },
+                    "receiver": {
+                      "organizationName": "Cigna"
+                    },
+                    "submitter": {
+                      "contactInformation": {
+                        "name": "Test Data Health Services, Inc.",
+                        "phoneNumber": "5552223333"
+                      },
+                      "organizationName": "Test Data Health Services, Inc.",
+                      "submitterIdentification": "<YOUR-SUBMITTER-ID>"
+                    },
+                    "subscriber": {
+                      "address": {
+                        "address1": "2222 Random St",
+                        "city": "A City",
+                        "postalCode": "123450000",
+                        "state": "NY"
+                      },
+                      "dateOfBirth": "20000101",
+                      "firstName": "John",
+                      "gender": "M",
+                      "groupNumber": "3335555",
+                      "lastName": "Anon",
+                      "memberId": "U7777788888",
+                      "paymentResponsibilityLevelCode": "P",
+                      "subscriberGroupName": "Cigna"
+                    },
+                    "tradingPartnerName": "Cigna",
+                    "tradingPartnerServiceId": "62308",
+                    "usageIndicator": "T"
+                  }
                 }
               },
               "schema": {
@@ -35255,6 +35400,43 @@
                     "summary": "Submit claim",
                     "value": {
                       "claimReference": {
+                        "correlationId": "01HTCX97F6XS6F2K22D4KD59TK",
+                        "formatVersion": "5010",
+                        "patientControlNumber": "22266555",
+                        "payerId": "62308",
+                        "rhclaimNumber": "01HTCX97F6XS6F2K22D4KD59TK",
+                        "serviceLines": [
+                          {
+                            "lineItemControlNumber": "111222333"
+                          }
+                        ],
+                        "timeOfResponse": "2024-04-01T13:23:54.255Z"
+                      },
+                      "controlNumber": "555123",
+                      "httpStatusCode": "200 OK",
+                      "meta": {
+                        "traceId": "a7f7c912-77f7-489d-96fc-c4ab3b5c33fc"
+                      },
+                      "payer": {
+                        "payerId": "62308",
+                        "payerName": "Cigna"
+                      },
+                      "status": "SUCCESS",
+                      "tradingPartnerServiceId": "62308",
+                      "x12": "ISA*00*          *00*          *ZZ*STEDITEST      *ZZ*574183004559   *260213*1951*^*00501*980180479*0*T*>~GS*HN*STEDITEST*574183004559*20260213*195151*1*X*005010X214~ST*277*0001*005010X214~BHT*0085*08*01KHC8YJE8EY6A5HFR00Z5H305*20260213*195151*TH~HL*1**20*1~NM1*AY*2*STEDI INC*****46*117151744~TRN*1*01KHC8YJE8EY6A5HFR00Z5H305~DTP*050*D8*20260213~DTP*009*D8*20260213~HL*2*1*21*1~NM1*41*2*Test Data Health Services, Inc.*****46*123456~TRN*2*01KHC8Y4HNP0GVQ5NSVTPZBC0F~STC*A0>17>AY*20260213*WQ*109.2~QTY*90*1~AMT*YU*109.2~HL*3*2*19*1~NM1*85*2*Therapy Associates*****XX*1234567890~TRN*1*0~REF*TJ*123456789~QTY*QA*1~AMT*YU*109.2~HL*4*3*PT*0~NM1*QC*1*Anon*John****MI*U7777788888~TRN*2*111222333~STC*A1>20*20260213*WQ*109.2~DTP*472*RD8*20240101-20240101~SE*25*0001~GE*1*1~IEA*1*980180479~"
+                    }
+                  },
+                  "ClaimsSubmission_example2": {
+                    "description": "",
+                    "summary": "Submit claim with an attachment",
+                    "value": {
+                      "claimReference": {
+                        "attachments": [
+                          {
+                            "attachmentControlNumber": "01KHC8Y4J2W6T9QZ3M5R7B1XDE",
+                            "attachmentId": "3f1c6d2e-8b4a-4e9f-a7d5-2c0b9e6f1a84"
+                          }
+                        ],
                         "correlationId": "01HTCX97F6XS6F2K22D4KD59TK",
                         "formatVersion": "5010",
                         "patientControlNumber": "22266555",
