@@ -3356,7 +3356,7 @@
         "type": "object"
       },
       "Provider": {
-        "description": "Information about the entity requesting the eligibility check. This may be an individual practitioner, a medical group, a hospital, or another type of healthcare provider.\n - You must provide the `organizationName` (if the entity is an organization), or `firstName` and `lastName` (if the provider is an individual).\n - You must also provide an identifier - this is typically the provider's [National Provider Identifier](https://www.stedi.com/docs/healthcare/national-provider-identifier) (`npi`). If the provider doesn't have an NPI, you can supply an alternative, such as their `taxId` or `ssn`.\n - Don't include additional properties, such as `taxId` or `address`, unless they are specifically required or suggested by the payer.",
+        "description": "Information about the entity requesting the eligibility check. This may be an individual practitioner, a medical group, a hospital, or another type of healthcare provider.\n - If you include the provider's `npi`, we recommend omitting the provider's name. If omitted, Stedi uses the name associated with the provider's `npi` record in the National Plan and Provider Enumeration System (NPPES). If the request doesn't include an `npi`, or there's no NPPES record, Stedi uses `PROVIDER`. Only set a name if you believe that the provider name on file with the payer differs from the provider name in NPPES. If you set it, provide the `organizationName` (if the entity is an organization), or `firstName` and `lastName` (if the provider is an individual).\n - You must provide an identifier - this is typically the provider's [National Provider Identifier](https://www.stedi.com/docs/healthcare/national-provider-identifier) (`npi`). If the provider doesn't have an NPI, you can supply an alternative, such as their `taxId` or `ssn`.\n - Don't include additional properties, such as `taxId` or `address`, unless they are specifically required or suggested by the payer.",
         "properties": {
           "address": {
             "$ref": "#/components/schemas/RequestProviderAddress"
@@ -5797,8 +5797,7 @@
                           ]
                         },
                         "provider": {
-                          "npi": "1234567891",
-                          "organizationName": "ACME Health Services"
+                          "npi": "1234567891"
                         },
                         "submitterTransactionIdentifier": "ABC123456789",
                         "subscriber": {
@@ -5816,8 +5815,7 @@
                           ]
                         },
                         "provider": {
-                          "npi": "1234567891",
-                          "organizationName": "ACME Health Services"
+                          "npi": "1234567891"
                         },
                         "submitterTransactionIdentifier": "DEF123456799",
                         "subscriber": {
