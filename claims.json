@@ -1896,7 +1896,7 @@
         "type": "string"
       },
       "ProfessionalClaimSubmissionInsuranceType": {
-        "description": "The type of health insurance plan being billed. Pick the type that best matches the plan and payer. For most commercial payers, use `OTHER`.\n  - `MEDICARE`: Original Medicare. Don't use this for Medicare Advantage plans - use `OTHER` instead.\n  - `MEDICAID`: Medicaid.\n  - `TRICARE`: TRICARE, the U.S. Department of Defense's health care program for military members and their families.\n  - `CHAMPVA`: CHAMPVA, the Civilian Health and Medical Program of the Department of Veterans Affairs, which covers spouses and dependents of certain disabled or deceased veterans.\n  - `FECA_BLK_LUNG`: Workers' compensation, FECA, or Black Lung coverage for workers injured on the job. FECA stands for the Federal Employees' Compensation Act.\n  - `OTHER`: Any other plan type, including commercial payers and Medicare Advantage. Use this for most claims.",
+        "description": "The type of health insurance plan being billed. Pick the type that best matches the plan and payer. For most commercial payers, use `OTHER` and set `claimFilingIndicator` to the exact plan type.\n  - `MEDICARE`: Original Medicare. Don't use this for Medicare Advantage plans - use `OTHER` instead.\n  - `MEDICAID`: Medicaid.\n  - `TRICARE`: TRICARE, the U.S. Department of Defense's health care program for military members and their families.\n  - `CHAMPVA`: CHAMPVA, the Civilian Health and Medical Program of the Department of Veterans Affairs, which covers spouses and dependents of certain disabled or deceased veterans.\n  - `FECA_BLK_LUNG`: Workers' compensation, FECA, or Black Lung coverage for workers injured on the job. FECA stands for the Federal Employees' Compensation Act.\n  - `OTHER`: Any other plan type, including commercial payers and Medicare Advantage. Use this for most claims.",
         "enum": [
           "MEDICARE",
           "MEDICAID",
@@ -1914,6 +1914,10 @@
             "$ref": "#/components/schemas/ProfessionalClaimSubmissionAddress",
             "description": "**[CMS-1500 Box 7]** The mailing address for the insured's permanent residence."
           },
+          "claimFilingIndicator": {
+            "$ref": "#/components/schemas/ProfessionalClaimSubmissionClaimFilingIndicator",
+            "description": "The type of plan being billed, such as commercial insurance, Blue Cross Blue Shield, or an HMO.\n  - If `insuranceType` is `OTHER`, set this to the plan's actual type, such as `COMMERCIAL_INSURANCE`. If you leave it out, Stedi sends `ZZ` (Mutually Defined), which some payers reject.\n  - Otherwise, either omit this property or set it to the value that matches `insuranceType`, which is `MEDICARE_PART_B` for `MEDICARE`, `MEDICAID` for `MEDICAID`, `TRICARE` for `TRICARE`, `VETERANS_AFFAIRS_PLAN` for `CHAMPVA`, or `WORKERS_COMPENSATION_HEALTH_CLAIM` for `FECA_BLK_LUNG`. Stedi rejects any other combination."
+          },
           "dateOfBirth": {
             "description": "**[CMS-1500 Box 11a]** The insured's date of birth. Used to distinguish the insured from other members with similar names.",
             "format": "password",
@@ -1927,7 +1931,7 @@
           },
           "insuranceType": {
             "$ref": "#/components/schemas/ProfessionalClaimSubmissionInsuranceType",
-            "description": "**[CMS-1500 Box 1]** The type of health insurance plan being billed. Pick the type that best matches the plan and payer. For most commercial payers, use `OTHER`."
+            "description": "**[CMS-1500 Box 1]** The type of health insurance plan being billed. Pick the type that best matches the plan and payer. For most commercial payers, use `OTHER` and set `claimFilingIndicator` to the exact plan type."
           },
           "memberId": {
             "description": "**[CMS-1500 Box 1a]** The member ID for the insured's insurance policy, typically found on the insurance card. For Medicare claims, this is the insured's Medicare Beneficiary Identifier (MBI).",
@@ -4335,6 +4339,7 @@
                         "postalCode": "123450000",
                         "state": "IL"
                       },
+                      "claimFilingIndicator": "COMMERCIAL_INSURANCE",
                       "dateOfBirth": "1990-01-01",
                       "gender": "FEMALE",
                       "insuranceType": "OTHER",
@@ -4805,6 +4810,7 @@
                         "postalCode": "123450000",
                         "state": "IL"
                       },
+                      "claimFilingIndicator": "COMMERCIAL_INSURANCE",
                       "dateOfBirth": "1990-01-01",
                       "gender": "FEMALE",
                       "insuranceType": "OTHER",
@@ -5307,6 +5313,7 @@
                             "postalCode": "627010001",
                             "state": "IL"
                           },
+                          "claimFilingIndicator": "COMMERCIAL_INSURANCE",
                           "dateOfBirth": "1982-04-12",
                           "gender": "FEMALE",
                           "insuranceType": "OTHER",
