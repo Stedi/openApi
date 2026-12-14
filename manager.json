@@ -574,7 +574,7 @@
           },
           "reason": {
             "$ref": "#/components/schemas/BatchItemDeliveryReason",
-            "description": "Why Stedi couldn't get a response from the payer. Only present when `status` is `NO_RESPONSE_RECEIVED`. Can be:\n  - `INVALID_REQUEST`: Stedi couldn't send the eligibility check to the payer, for example because the payer ID is unknown. Fix the request using `message`, then submit it in a new batch.\n  - `PAYER_UNAVAILABLE`: The payer didn't respond before the batch's retry window ended, for example because of a payer outage. Submit the check again later.\n\nStedi may add values in the future, so your code should handle values it doesn't recognize."
+            "description": "Why Stedi couldn't get a response from the payer. Only present when `status` is `NO_RESPONSE_RECEIVED`. Can be:\n  - `INVALID_REQUEST`: Stedi couldn't send the eligibility check to the payer, for example because the payer ID is unknown. Fix the request using `message`, then submit it in a new batch.\n  - `PAYER_UNAVAILABLE`: The payer didn't respond before the batch's retry window ended, for example because of a payer outage. Submit the check again later.\n  - `STEDI_ERROR`: Stedi couldn't complete the eligibility check before the batch's retry window ended because of an unexpected Stedi error. Contact Stedi support with the `requestId`.\n\nStedi may add values in the future, so your code should handle values it doesn't recognize."
           },
           "status": {
             "$ref": "#/components/schemas/BatchItemDeliveryStatus",
@@ -590,7 +590,8 @@
         "description": "Why Stedi couldn't get a response from the payer.",
         "enum": [
           "INVALID_REQUEST",
-          "PAYER_UNAVAILABLE"
+          "PAYER_UNAVAILABLE",
+          "STEDI_ERROR"
         ],
         "type": "string"
       },
