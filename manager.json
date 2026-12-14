@@ -515,7 +515,7 @@
           },
           "delivery": {
             "$ref": "#/components/schemas/BatchItemDelivery",
-            "description": "Whether Stedi received a response from the payer for this eligibility check and, if it didn't, why. Stedi sets this once the eligibility check reaches a final state. It's absent while the check is still in progress, and for checks that finished before Stedi started recording delivery information.\n\nThis object is independent of `additionalInfo.eligibility.aaaErrors`: a payer's `AAA` errors are a response from the payer, so they appear in `aaaErrors`, not in `delivery.reason`."
+            "description": "Whether Stedi received a response from the payer for this eligibility check and, if it didn't, why. Before the eligibility check reaches a final state, `status` is `PENDING`, `IN_PROGRESS`, or `RETRYING`. Stedi doesn't return this object for checks with a `state` of `VALIDATION_FAILED`, or for checks that finished before Stedi started recording delivery information.\n\nThis object is independent of `additionalInfo.eligibility.aaaErrors`: a payer's `AAA` errors are a response from the payer, so they appear in `aaaErrors`, not in `delivery.reason`."
           },
           "index": {
             "description": "Only relevant for batches submitted through the JSON API. This is the index of the item in the batch. It starts at 0.",
@@ -578,7 +578,7 @@
           },
           "status": {
             "$ref": "#/components/schemas/BatchItemDeliveryStatus",
-            "description": "Whether Stedi received a response from the payer. Can be:\n  - `RESPONSE_RECEIVED`: Stedi received a response from the payer. The response may still contain errors, such as a payer rejection that appears in `additionalInfo.eligibility.aaaErrors`.\n  - `NO_RESPONSE_RECEIVED`: Stedi couldn't get a response from the payer. Use `reason` to find out why.\n\nStedi may add values in the future, so your code should handle values it doesn't recognize."
+            "description": "The delivery status of the eligibility check. Can be:\n  - `PENDING`: Stedi hasn't sent the eligibility check to the payer.\n  - `IN_PROGRESS`: Stedi is processing the eligibility check.\n  - `RETRYING`: Stedi is retrying the eligibility check.\n  - `RESPONSE_RECEIVED`: Stedi received a response from the payer. The response may still contain errors, such as a payer rejection that appears in `additionalInfo.eligibility.aaaErrors`.\n  - `NO_RESPONSE_RECEIVED`: Stedi couldn't get a response from the payer. Use `reason` to find out why.\n\nStedi may add values in the future, so your code should handle values it doesn't recognize."
           }
         },
         "required": [
@@ -596,8 +596,11 @@
         "type": "string"
       },
       "BatchItemDeliveryStatus": {
-        "description": "Whether Stedi received a response from the payer for an eligibility check.",
+        "description": "The delivery status of an eligibility check.",
         "enum": [
+          "PENDING",
+          "IN_PROGRESS",
+          "RETRYING",
           "RESPONSE_RECEIVED",
           "NO_RESPONSE_RECEIVED"
         ],
@@ -6228,6 +6231,27 @@
                           "rowNumber": 3,
                           "state": "COMPLETED",
                           "updatedAt": "2025-03-31T14:25:31Z"
+                        },
+                        {
+                          "additionalInfo": {
+                            "eligibility": {
+                              "eligibilitySearchId": "01932c61-2d4f-7d22-85fa-c7db2e13e774",
+                              "payerId": "CIGNA",
+                              "submitterTransactionIdentifier": "NPQ321654987",
+                              "subscriberFirstName": "Alex",
+                              "subscriberLastName": "Kim",
+                              "subscriberMemberId": "321654987"
+                            }
+                          },
+                          "batchId": "01932c61-2d4f-7d22-85fa-c7db2e13e771",
+                          "createdAt": "2025-03-31T14:25:30Z",
+                          "delivery": {
+                            "status": "RETRYING"
+                          },
+                          "requestId": "req-04a2b3c4-d5e6-7f89-0123-456789abcdef",
+                          "rowNumber": 4,
+                          "state": "RETRYING",
+                          "updatedAt": "2025-03-31T14:28:02Z"
                         }
                       ],
                       "nextPageToken": "945ff6de213d3ef481d028065d4c12fb996a166a3a90ef98564318decfae50ce4b36d74b7e9d9bafa6e1d169"
