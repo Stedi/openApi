@@ -4366,10 +4366,10 @@
         "type": "object"
       },
       "RequestSubscriberAddress": {
-        "description": "Address information for the subscriber. When providing address information:\n  - The `address1` and `city` properties are **required** for standard eligibility checks and MBI lookups with SSN. We also recommend including `state` for member identification.\n  - When performing an [MBI lookup without SSN](https://www.stedi.com/docs/healthcare/mbi-lookup) (Payer ID: `MBILUNOSSN`), only `state` is required. You can omit `address1` and `city`.",
+        "description": "Address information for the subscriber. When providing address information:\n  - The `address1` and `city` properties are **required** for standard eligibility checks and MBI lookups with SSN. We also recommend including `state` for member identification.\n  - When performing an [MBI lookup without SSN](https://www.stedi.com/docs/healthcare/mbi-lookup) (Payer ID: `MBILUNOSSN`), only `state` is required. You can omit `address1` and `city`.\n  - For any other payer, if the address has `state` but neither `address1` nor `city`, Stedi doesn't send the address to the payer and runs the eligibility check without it.",
         "properties": {
           "address1": {
-            "description": "The first line of the address. Required for all payers except payer ID `MBILUNOSSN`.",
+            "description": "The first line of the address. Required for all payers except payer ID `MBILUNOSSN`. For other payers, an address with `state` but neither `address1` nor `city` isn't sent to the payer.",
             "maxLength": 55,
             "minLength": 1,
             "type": "string"
@@ -4381,7 +4381,7 @@
             "type": "string"
           },
           "city": {
-            "description": "The city. Required for all payers except payer ID `MBILUNOSSN`.",
+            "description": "The city. Required for all payers except payer ID `MBILUNOSSN`. For other payers, an address with `state` but neither `address1` nor `city` isn't sent to the payer.",
             "maxLength": 30,
             "minLength": 2,
             "type": "string"
