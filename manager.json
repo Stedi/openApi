@@ -515,7 +515,7 @@
           },
           "delivery": {
             "$ref": "#/components/schemas/BatchItemDelivery",
-            "description": "Whether Stedi received a response from the payer for this eligibility check and, if it didn't, why. Before the eligibility check reaches a final state, `status` is `PENDING`, `IN_PROGRESS`, or `RETRYING`. Stedi doesn't return this object for checks with a `state` of `VALIDATION_FAILED`, or for checks that finished before Stedi started recording delivery information.\n\nThis object is independent of `additionalInfo.eligibility.aaaErrors`: a payer's `AAA` errors are a response from the payer, so they appear in `aaaErrors`, not in `delivery.reason`."
+            "description": "Details about the eligibility check's processing status. For completed checks, `status` indicates whether Stedi received a response from the payer. If not, use `reason` and `message` to understand why.\n\nNot present for checks that fail validation, because Stedi never sends them to the payer.\n\nPayer `AAA` errors are a response from the payer, so they appear in `additionalInfo.eligibility.aaaErrors`, not in this object."
           },
           "index": {
             "description": "Only relevant for batches submitted through the JSON API. This is the index of the item in the batch. It starts at 0.",
@@ -531,7 +531,8 @@
           },
           "state": {
             "$ref": "#/components/schemas/BatchItemState",
-            "description": "The current state of the eligibility check. Can be:\n  - `PENDING`: Stedi hasn't begun processing the eligibility check.\n  - `VALIDATED`: Stedi finished validating the eligibility check and is ready to execute it.\n  - `VALIDATION_FAILED`: Stedi found errors in the eligibility check that you need to fix before processing can continue. This is typically due to malformed CSV data, missing required fields, or invalid values.\n  - `STARTED`: Stedi has begun processing the eligibility check.\n  - `RETRYING`: Stedi is retrying the eligibility check. Stedi retries eligibility checks that fail due to payer connectivity issues for up to 8 hours.\n  - `COMPLETED`: Stedi successfully processed the eligibility check and received a response from the payer. This doesn't indicate that the payer has active coverage, only that Stedi was able to get a response.\n  - `COMPLETED_WITH_ERRORS`: Stedi finished processing the eligibility check, but couldn't get a response from the payer. A common reason for failure is payer connectivity issues."
+            "deprecated": true,
+            "description": "The current state of the eligibility check. Can be:\n  - `PENDING`: Stedi hasn't begun processing the eligibility check.\n  - `VALIDATED`: Stedi finished validating the eligibility check and is ready to execute it.\n  - `VALIDATION_FAILED`: Stedi found errors in the eligibility check that you need to fix before processing can continue. This is typically due to malformed CSV data, missing required fields, or invalid values.\n  - `STARTED`: Stedi has begun processing the eligibility check.\n  - `RETRYING`: Stedi is retrying the eligibility check. Stedi retries eligibility checks that fail due to payer connectivity issues for up to 8 hours.\n  - `COMPLETED`: Stedi successfully processed the eligibility check and received a response from the payer. This doesn't indicate that the payer has active coverage, only that Stedi was able to get a response.\n  - `COMPLETED_WITH_ERRORS`: Stedi finished processing the eligibility check, but couldn't get a response from the payer. A common reason for failure is payer connectivity issues.\nThis shape is deprecated since 2026-12-15: Use `delivery.status` instead. Stedi still returns `state` for backward compatibility."
           },
           "updatedAt": {
             "description": "The date and time when the eligibility check was last updated.",
@@ -566,19 +567,19 @@
         ]
       },
       "BatchItemDelivery": {
-        "description": "Whether Stedi received a response from the payer for an eligibility check and, if it didn't, why.",
+        "description": "Details about an eligibility check's processing status.",
         "properties": {
           "message": {
-            "description": "A human-readable description of the problem, when Stedi has one. For example, why the request was invalid.",
+            "description": "A description of the problem that prevented Stedi from getting a response from the payer. For example, why the request data was invalid. Only present when `reason` is `INVALID_REQUEST`.",
             "type": "string"
           },
           "reason": {
             "$ref": "#/components/schemas/BatchItemDeliveryReason",
-            "description": "Why Stedi couldn't get a response from the payer. Only present when `status` is `NO_RESPONSE_RECEIVED`. Can be:\n  - `INVALID_REQUEST`: Stedi couldn't send the eligibility check to the payer, for example because the payer ID is unknown. Fix the request using `message`, then submit it in a new batch.\n  - `PAYER_UNAVAILABLE`: The payer didn't respond before the batch's retry window ended, for example because of a payer outage. Submit the check again later.\n  - `STEDI_ERROR`: Stedi couldn't complete the eligibility check before the batch's retry window ended because of an unexpected Stedi error. Contact Stedi support with the `requestId`.\n\nStedi may add values in the future, so your code should handle values it doesn't recognize."
+            "description": "Why Stedi couldn't get a response from the payer. Only present when `status` is `NO_RESPONSE_RECEIVED`. Can be:\n  - `INVALID_REQUEST`: The request has a problem, so Stedi couldn't send it to the payer. For example, the check doesn't have a member ID, date of birth, or last name. Fix the problem that `message` describes, and then submit the eligibility check in a new batch.\n  - `PAYER_UNAVAILABLE`: The payer didn't respond before the batch's retry window ended. For example, the payer had an outage. Submit the eligibility check again later.\n  - `STEDI_ERROR`: An unexpected Stedi error stopped the eligibility check before the batch's retry window ended. Contact Stedi support with the eligibility check's `requestId`.\n\nStedi may add values in the future, so your code should handle values it doesn't recognize."
           },
           "status": {
             "$ref": "#/components/schemas/BatchItemDeliveryStatus",
-            "description": "The delivery status of the eligibility check. Can be:\n  - `PENDING`: Stedi hasn't sent the eligibility check to the payer.\n  - `IN_PROGRESS`: Stedi is processing the eligibility check.\n  - `RETRYING`: Stedi is retrying the eligibility check.\n  - `RESPONSE_RECEIVED`: Stedi received a response from the payer. The response may still contain errors, such as a payer rejection that appears in `additionalInfo.eligibility.aaaErrors`.\n  - `NO_RESPONSE_RECEIVED`: Stedi couldn't get a response from the payer. Use `reason` to find out why.\n\nStedi may add values in the future, so your code should handle values it doesn't recognize."
+            "description": "The eligibility check's processing status. Can be:\n  - `PENDING`: Stedi hasn't sent the eligibility check to the payer yet.\n  - `IN_PROGRESS`: Stedi has begun processing the eligibility check.\n  - `RETRYING`: Stedi is retrying the eligibility check, for example because the payer is temporarily unavailable. Stedi retries until the batch's retry window ends.\n  - `RESPONSE_RECEIVED`: Stedi finished processing the eligibility check and received a response from the payer. If the payer rejected the eligibility check, find the errors in `additionalInfo.eligibility.aaaErrors`.\n  - `NO_RESPONSE_RECEIVED`: Stedi finished processing the eligibility check, but couldn't get a response from the payer. Check `reason` to find out why.\n\nStedi may add values in the future, so your code should handle values it doesn't recognize."
           }
         },
         "required": [
@@ -596,7 +597,7 @@
         "type": "string"
       },
       "BatchItemDeliveryStatus": {
-        "description": "The delivery status of an eligibility check.",
+        "description": "An eligibility check's processing status.",
         "enum": [
           "PENDING",
           "IN_PROGRESS",
