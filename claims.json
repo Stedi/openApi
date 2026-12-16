@@ -266,6 +266,64 @@
         ],
         "type": "string"
       },
+      "ClaimSubmissionAttachmentReference": {
+        "description": "Identifiers for an attachment in the claim.",
+        "properties": {
+          "attachmentControlNumber": {
+            "description": "The attachment control number included in the claim submission. The payer uses this number to match the attachment to the claim.\n  - If you submitted the claim with an `attachmentId` from the [Create Claim Attachment (275) JSON](https://www.stedi.com/docs/healthcare/api-reference/post-healthcare-create-claim-attachment) endpoint, Stedi generated this value. You can use it to find the attachment in the payer's portal.\n  - If you submitted the claim with your own `attachmentControlNumber`, this is the value you supplied. Use it when submitting the attachment to the payer through the payer's portal or other methods.",
+            "type": "string"
+          },
+          "attachmentId": {
+            "description": "The `attachmentId` you included in the claim submission. Use it to match attachments you submitted through Stedi to their auto-generated control numbers.\n\nThis property isn't present when you submitted the claim with your own `attachmentControlNumber`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "attachmentControlNumber"
+        ],
+        "type": "object"
+      },
+      "ClaimSubmissionReferences": {
+        "description": "Identifiers for the claim and its service lines and attachments, as Stedi sent them to the payer.",
+        "properties": {
+          "attachments": {
+            "description": "Identifiers for the claim's [attachments](https://www.stedi.com/docs/healthcare/submit-claim-attachments), at the claim level and the service line level.",
+            "items": {
+              "$ref": "#/components/schemas/ClaimSubmissionAttachmentReference"
+            },
+            "type": "array"
+          },
+          "serviceLines": {
+            "description": "Identifiers for the claim's service lines.",
+            "items": {
+              "$ref": "#/components/schemas/ClaimSubmissionServiceLineReference"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "attachments",
+          "serviceLines"
+        ],
+        "type": "object"
+      },
+      "ClaimSubmissionServiceLineReference": {
+        "description": "Identifiers for a service line in the claim.",
+        "properties": {
+          "lineItemControlNumber": {
+            "description": "A unique identifier for the service line, matching the value provided for the `serviceLines[].lineItemControlNumber` property in the claim submission. If you didn't provide a value for `lineItemControlNumber`, this property contains a ULID that Stedi generated for the service line.",
+            "type": "string"
+          },
+          "lineNumber": {
+            "description": "The number of the service line in the claim, starting at 1. It matches the service line's position in the `serviceLines` array in the claim submission.",
+            "type": "number"
+          }
+        },
+        "required": [
+          "lineNumber"
+        ],
+        "type": "object"
+      },
       "ClaimSubmissionSummary": {
         "description": "A summary of a claim submission.",
         "properties": {
@@ -636,6 +694,10 @@
               "$ref": "#/components/schemas/ClaimRejectionError"
             },
             "type": "array"
+          },
+          "references": {
+            "$ref": "#/components/schemas/ClaimSubmissionReferences",
+            "description": "Identifiers for the claim and its service lines and attachments, as Stedi sent them to the payer. Stedi only returns this object when it sends the claim to the payer."
           },
           "submissionId": {
             "description": "A unique identifier for a specific submission of a claim within Stedi. Stedi generates a submission ID for the initial submission and then a new submission ID for every resubmission of the same claim. This is different from the claim ID, which doesn't change throughout the claim's lifecycle.",
