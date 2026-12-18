@@ -2008,7 +2008,7 @@
           },
           "paymentResponsibilityLevelCode": {
             "$ref": "#/components/schemas/ProfessionalClaimSubmissionPaymentResponsibilityLevelCode",
-            "description": "**[CMS-1500 Box 11]** The payer's responsibility level for this claim. This form supports claims to primary payers only."
+            "description": "The payer's responsibility level for this claim. This form supports claims to primary payers only."
           },
           "planName": {
             "description": "**[CMS-1500 Box 11c]** The name of the insured's insurance plan, typically found on the insurance card.",
@@ -2156,7 +2156,7 @@
           },
           "responsibilityLevel": {
             "$ref": "#/components/schemas/ProfessionalClaimSubmissionResponsibilityLevel",
-            "description": "The other payer's responsibility level for this claim, relative to the payer being billed."
+            "description": "The other payer's position in the payment order for this claim, such as `PRIMARY` for the payer that pays first."
           },
           "ssn": {
             "description": "The Social Security Number of the person insured under the other policy. Only include when specifically instructed by a payer.",
@@ -2367,7 +2367,7 @@
         "type": "object"
       },
       "ProfessionalClaimSubmissionPaymentResponsibilityLevelCode": {
-        "description": "The payer's responsibility level for the claim.\n  - `PRIMARY`: The payer is the primary payer for this claim.",
+        "description": "The payer's responsibility level for the claim.",
         "enum": [
           "PRIMARY"
         ],
@@ -2760,7 +2760,7 @@
         "type": "object"
       },
       "ProfessionalClaimSubmissionResponsibilityLevel": {
-        "description": "A payer's responsibility level for a claim.\n  - `PRIMARY`: The primary payer.\n  - `SECONDARY`: The secondary payer.\n  - `TERTIARY`: The tertiary payer.",
+        "description": "A payer's responsibility level for a claim.",
         "enum": [
           "PRIMARY",
           "SECONDARY",
