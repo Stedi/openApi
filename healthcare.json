@@ -7234,7 +7234,7 @@
             "type": "string"
           },
           "paidServiceUnitCount": {
-            "description": "The number of paid units from the remittance advice. expressed as a decimal. When paid units are not present on the remittance advice, use the original billed units. The maximum length for this property is 8 digits excluding the decimal. When a decimal is used, the maximum number of digits allowed to the right of the decimal is three.",
+            "description": "The number of paid units from the remittance advice, expressed as a decimal. If an 835 ERA doesn't include paid units, use `1`. Some payers leave out paid units even when they paid for more than one unit, so when you billed more than one unit, confirm the paid units with the payer. If you only have a paper Explanation of Benefits (EOB) that doesn't show paid units, use the original billed units. The maximum length for this property is 8 digits excluding the decimal. When a decimal is used, the maximum number of digits allowed to the right of the decimal is three.",
             "type": "string"
           },
           "procedureCode": {
@@ -19020,7 +19020,7 @@
             "type": "string"
           },
           "paidServiceUnitCount": {
-            "description": "The number of paid units from the remittance advice. When paid units are not present on the remittance advice, use the original billed units. The maximum length for this property is 8 digits excluding the decimal. When a decimal is used, the maximum number of digits allowed to the right of the decimal is three.",
+            "description": "The number of paid units from the remittance advice. If an 835 ERA doesn't include paid units, use `1`. Some payers leave out paid units even when they paid for more than one unit, so when you billed more than one unit, confirm the paid units with the payer. If you only have a paper Explanation of Benefits (EOB) that doesn't show paid units, use the original billed units. The maximum length for this property is 8 digits excluding the decimal. When a decimal is used, the maximum number of digits allowed to the right of the decimal is three.",
             "pattern": "^\\d{1,8}(\\.\\d{1,3})?$",
             "type": "string"
           },
@@ -19993,7 +19993,7 @@
             "type": "string"
           },
           "lineNoteText": {
-            "description": "Another way to provide additional information for comment or special instruction - same as `thirdPartyOrganizationNotes`. Required when the TPO/repricer needs to forward additional information to the payer.",
+            "description": "Notes for the payer from a third-party organization (TPO) or repricer. This property and `thirdPartyOrganizationNotes` fill the same note. If you send both, `thirdPartyOrganizationNotes` is used. Required when the TPO or repricer needs to forward additional information to the payer. Only the TPO or repricer includes this property, not the provider.",
             "maxLength": 80,
             "type": "string"
           },
@@ -20063,7 +20063,7 @@
             "type": "string"
           },
           "thirdPartyOrganizationNotes": {
-            "description": "To provide additional information for comment or special instruction. Required when the TPO/repricer needs to forward additional information to the payer.",
+            "description": "Notes for the payer from a third-party organization (TPO) or repricer. This property and `lineNoteText` fill the same note. If you send both, this property is used. Required when the TPO or repricer needs to forward additional information to the payer. Only the TPO or repricer includes this property, not the provider.",
             "maxLength": 80,
             "type": "string"
           }
@@ -20143,7 +20143,7 @@
         ]
       },
       "InstitutionalServiceLineReferringProvider": {
-        "description": "Information about the provider who referred the patient for care.\n- Include this object only when the referring provider is different than the provider listed in the `attending` object.\n- This should be an individual, not an organization, and you should supply at least the provider's `lastName` and an identifier, which is typically the `npi`.",
+        "description": "Information about the provider who referred the patient for care. This should be an individual, not an organization, and you must supply at least the provider's `lastName` and an identifier, which is typically the `npi`.\n\nInclude this object only when the following are all true:\n- The claim is for outpatient services.\n- The referring provider is different than the provider listed in the `attending` object.\n- The referring provider for this service line is different than the claim-level referring provider in the `referring` object or the `providers` array.\n\nWhen you include this object, you must also include a claim-level referring provider. Otherwise, Stedi rejects the claim.",
         "properties": {
           "address": {
             "$ref": "#/components/schemas/InstitutionalAddress",
@@ -20208,7 +20208,7 @@
             "type": "string"
           },
           "referenceIdentification": {
-            "description": "Additional identifiers for the provider. You can set `qualifier` to `2U` - Payer Identification Number.",
+            "description": "Additional identifiers for the provider. Set `qualifier` to `0B` - State License Number, `1G` - Provider UPIN Number, `G2` - Provider Commercial Number, or `LU` - Location Number. `LU` applies only to rendering providers, so Stedi leaves it out for referring providers. Stedi rejects claims with any other `qualifier`. UPIN is deprecated, so don't use `1G`.",
             "items": {
               "$ref": "#/components/schemas/InstitutionalReferenceIdentification"
             },
@@ -20244,7 +20244,7 @@
         "type": "object"
       },
       "InstitutionalServiceLineRenderingProvider": {
-        "description": "Information about the provider who delivered the medical services or non-surgical procedures in this service line. This must be an individual, not an organization, and you must include the provider's `lastName` and an identifier, which is typically the `npi`. The provider's `firstName` is also required, if applicable.\n\nInclude this object when the following are both true:\n    - The rendering provider for this service line is different than the provider listed in the `attending` and `rendering` objects for the entire claim.\n    - State or federal regulatory requirements call for a combined claim. A combined claim includes both facility and professional components, such as a Medicaid clinic bill or a critical access hospital claim.",
+        "description": "Information about the provider who delivered the medical services or non-surgical procedures in this service line. This must be an individual, not an organization, and you must include the provider's `lastName` and an identifier, which is typically the `npi`.\n\nInclude this object when the following are both true:\n- The rendering provider for this service line is different than the provider listed in the `attending` object and the claim-level rendering provider in the `rendering` object or the `providers` array.\n- State or federal regulatory requirements call for a combined claim. A combined claim includes both facility and professional components, such as a Medicaid clinic bill or a critical access hospital claim.\n\nIf your service lines list more than one rendering provider, also include a claim-level rendering provider. Some payers reject the claim without one.",
         "properties": {
           "address": {
             "$ref": "#/components/schemas/InstitutionalAddress",
@@ -20309,7 +20309,7 @@
             "type": "string"
           },
           "referenceIdentification": {
-            "description": "Additional identifiers for the provider. You can set `qualifier` to `2U` - Payer Identification Number.",
+            "description": "Additional identifiers for the provider. Set `qualifier` to `0B` - State License Number, `1G` - Provider UPIN Number, `G2` - Provider Commercial Number, or `LU` - Location Number. `LU` applies only to rendering providers, so Stedi leaves it out for referring providers. Stedi rejects claims with any other `qualifier`. UPIN is deprecated, so don't use `1G`.",
             "items": {
               "$ref": "#/components/schemas/InstitutionalReferenceIdentification"
             },
@@ -21027,7 +21027,7 @@
             "type": "string"
           },
           "paidServiceUnitCount": {
-            "description": "The number of paid units from the remittance advice. expressed as a decimal. When paid units are not present on the remittance advice, use the original billed units. The maximum length for this property is 8 digits excluding the decimal. When a decimal is used, the maximum number of digits allowed to the right of the decimal is three.",
+            "description": "The number of paid units from the remittance advice, expressed as a decimal. If an 835 ERA doesn't include paid units, use `1`. Some payers leave out paid units even when they paid for more than one unit, so when you billed more than one unit, confirm the paid units with the payer. If you only have a paper Explanation of Benefits (EOB) that doesn't show paid units, use the original billed units. The maximum length for this property is 8 digits excluding the decimal. When a decimal is used, the maximum number of digits allowed to the right of the decimal is three.",
             "type": "string"
           },
           "procedureCode": {
